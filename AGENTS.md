@@ -33,6 +33,7 @@ lavi/
 │   ├── opencode.lua
 │   ├── pi.lua
 │   ├── textmate.lua
+│   ├── vencord.lua              #   Written as `function(lavi)`, like standalone generators
 │   ├── wezterm.lua
 │   ├── zellij.lua
 │   └── base16.lua
@@ -81,6 +82,9 @@ lavi/
 │   │   └── README.md
 │   ├── textmate/
 │   │   ├── lavi.tmTheme
+│   │   └── README.md
+│   ├── vencord/
+│   │   ├── lavi.theme.css
 │   │   └── README.md
 │   ├── wezterm/
 │   │   ├── lavi.toml
@@ -372,7 +376,7 @@ Themes that don't belong in this repository are standalone generators: Lua files
 
 This interface is public: generators in other repositories depend on `roles.lua`, `color.lua` and the context's fields. Changing a role's value recolors every theme using it, so treat that as a deliberate design change. Only add a role when several generators need it.
 
-The built-in generators don't use this format yet; they still go through `build_contrib`.
+Built-in generators can use this format too: `vencord.lua` does, and `build.lua` calls it through `generate.theme` before `build_contrib`. Prefer it for new ones. The older generators still export `colors` and `transform`.
 
 ## Shared Transforms
 

@@ -67,6 +67,8 @@ in {
     kitty.enable = lib.mkEnableOption "Lavi theme for Kitty";
     opencode.enable = lib.mkEnableOption "Lavi theme for Opencode";
     pi.enable = lib.mkEnableOption "Lavi theme for Pi";
+    vencord.enable = lib.mkEnableOption "Lavi theme for Vencord in the Discord desktop app";
+    vesktop.enable = lib.mkEnableOption "Lavi theme for Vesktop";
     wezterm.enable = lib.mkEnableOption "Lavi theme for Wezterm";
     zellij.enable = lib.mkEnableOption "Lavi theme for Zellij";
 
@@ -200,6 +202,21 @@ in {
     # Bottom - merge settings (styles section)
     (lib.mkIf cfg.bottom.enable {
       programs.bottom.settings = import (../themes + "/bottom${sfx}.nix");
+    })
+
+    # Vencord - install the theme file; enable it in Discord's Vencord settings
+    (lib.mkIf cfg.vencord.enable {
+      home.file."${
+        if pkgs.stdenv.hostPlatform.isDarwin
+        then "Library/Application Support"
+        else config.xdg.configHome
+      }/Vencord/themes/lavi.theme.css".source =
+        ../../contrib/vencord + "/lavi${sfx}.theme.css";
+    })
+
+    # Vesktop - same theme, through its home-manager module
+    (lib.mkIf cfg.vesktop.enable {
+      programs.vesktop.vencord.themes.lavi = ../../contrib/vencord + "/lavi${sfx}.theme.css";
     })
 
     # Wezterm - extraConfig with color scheme reference

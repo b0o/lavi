@@ -1,5 +1,6 @@
--- Runs standalone theme generators: Lua files outside this repository that
--- return `function(lavi) ... end`. See "Custom Themes" in the README.
+-- Runs theme generators written as `function(lavi) ... end`: built-in ones
+-- (vencord.lua) and standalone Lua files outside this repository. See "Custom
+-- Themes" in the README.
 
 local M = {}
 
@@ -41,19 +42,14 @@ function M.select(variant)
   end
 end
 
---- Run the generator at `path` for one variant.
----@param path string
----@param variant lavi.Variant
+--- Call a generator for the selected variant and check what it returns.
+---@param generator fun(lavi: lavi.Context): lavi.Theme
+---@param variant lavi.Variant The variant passed to `select`
 ---@param opts? table
----@return { file: string, lines: string[] }
-function M.run(path, variant, opts)
-  M.select(variant)
+---@return lavi.Theme
+function M.theme(generator, variant, opts)
   local transforms = require("lush_theme.lavi.transforms")
-
-  local generator = dofile(path)
-  assert(type(generator) == "function", path .. ": must return a function")
-
-  ---@type lavi.Theme
+  assert(type(generator) == "function", "a generator must be a function")
   local theme = generator({
     variant = variant,
     palette = require("lush_theme.lavi.palette"),
@@ -63,15 +59,26 @@ function M.run(path, variant, opts)
     transforms = transforms,
     opts = opts or {},
   })
-  assert(type(theme) == "table", path .. ": the generator must return a table")
-  assert(type(theme.colors) == "table", path .. ": `colors` must be a table")
+  assert(type(theme) == "table", "the generator must return a table")
+  assert(type(theme.colors) == "table", "`colors` must be a table")
   assert(
     type(theme.file) == "string" and theme.file:match("^lavi%.[^/]+$"),
-    path .. ': `file` must be a file name starting with "lavi.", like "lavi.json"'
+    '`file` must be a file name starting with "lavi.", like "lavi.json"'
   )
+  theme.transform = theme.transform or transforms.to_json
+  return theme
+end
 
-  local lines = (theme.transform or transforms.to_json)(transforms.compile_palette(theme.colors))
-  assert(type(lines) == "table", path .. ": `transform` must return a list of lines")
+--- Run the generator at `path` for one variant.
+---@param path string
+---@param variant lavi.Variant
+---@param opts? table
+---@return { file: string, lines: string[] }
+function M.run(path, variant, opts)
+  M.select(variant)
+  local theme = M.theme(dofile(path), variant, opts)
+  local lines = theme.transform(require("lush_theme.lavi.transforms").compile_palette(theme.colors))
+  assert(type(lines) == "table", "`transform` must return a list of lines")
   return {
     file = "lavi" .. variant.suffix .. theme.file:sub(#"lavi" + 1),
     lines = lines,

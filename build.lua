@@ -456,6 +456,37 @@ vim.api.nvim_create_user_command("LaviBuild", function()
       },
     })
 
+    -- Vencord
+    local generate = require("lush_theme.lavi.generate")
+    local vencord = generate.theme(require("lush_theme.lavi.vencord"), variant)
+    build_contrib({
+      runs = {
+        {
+          vencord.colors,
+          transforms.compile_palette,
+          vencord.transform,
+          { overwrite, "contrib/vencord/" .. vencord.file },
+        },
+      },
+      docs = {
+        name = "Vencord",
+        subtitle = "(Discord)",
+        url = "https://vencord.dev",
+        tagline = "Discord client mod, for the browser and desktop (including Vesktop)",
+        contrib_dir = "vencord",
+        steps = {
+          {
+            "In Discord, open Settings → Vencord → Themes → Online Themes and add this link, which keeps the theme up to date:",
+            "   ```",
+            "   https://raw.githubusercontent.com/b0o/lavi.nvim/main/contrib/vencord/lavi.theme.css",
+            "   ```",
+            "   For another variant, use `lavi-deep.theme.css` or `lavi-deep-ember.theme.css`. To install it as a file instead, add [`%slavi.theme.css`](./%slavi.theme.css) under Local Themes.",
+          },
+          "Use one of Discord's dark appearances (Settings → Appearance)",
+        },
+      },
+    })
+
     -- Wezterm
     local wezterm = require("lush_theme.lavi.wezterm")
     build_contrib({

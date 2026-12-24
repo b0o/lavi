@@ -13,7 +13,8 @@
   },
   "excludes": [
     "**/*-lock.json",
-    "**/node_modules"
+    "**/node_modules",
+    "contrib/vencord/*.css"
   ],
   "plugins": [
     "https://plugins.dprint.dev/json-0.21.0.wasm",

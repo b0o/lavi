@@ -265,6 +265,20 @@ Lavi provides a `.tmTheme` file at [`contrib/textmate/lavi.tmTheme`](./contrib/t
 </details>
 
 <details>
+<summary><b>Vencord</b> (Discord)</summary>
+
+<a href="https://vencord.dev">Vencord</a>: Discord client mod, for the browser and desktop (including Vesktop)
+
+1. In Discord, open Settings → Vencord → Themes → Online Themes and add this link, which keeps the theme up to date:
+   ```
+   https://raw.githubusercontent.com/b0o/lavi.nvim/main/contrib/vencord/lavi.theme.css
+   ```
+   For another variant, use `lavi-deep.theme.css` or `lavi-deep-ember.theme.css`. To install it as a file instead, add [`contrib/vencord/lavi.theme.css`](./contrib/vencord/lavi.theme.css) under Local Themes.
+2. Use one of Discord's dark appearances (Settings → Appearance)
+
+</details>
+
+<details>
 <summary><b>Wezterm</b></summary>
 
 <a href="https://github.com/wez/wezterm">Wezterm</a>: GPU-accelerated terminal emulator and multiplexer
@@ -354,6 +368,8 @@ Import and configure:
     clipse.enable = true;    # Merges theme into services.clipse.theme
     dank-material-shell.enable = true; # Configures programs.dank-material-shell custom theme
     opencode.enable = true;  # Configures programs.opencode.themes.lavi
+    vencord.enable = true;   # Installs the theme for Vencord on desktop Discord
+    vesktop.enable = true;   # Installs the theme in programs.vesktop
     wezterm.enable = true;   # Writes theme to wezterm/colors/
     zellij.enable = true;    # Configures programs.zellij.themes.lavi
   };

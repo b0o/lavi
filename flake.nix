@@ -28,6 +28,7 @@
         opencode = builtins.readFile (./contrib/opencode + "/lavi${sfx}.json");
         pi = builtins.readFile (./contrib/pi + "/lavi${sfx}.json");
         textmate = builtins.readFile (./contrib/textmate + "/lavi${sfx}.tmTheme");
+        vencord = builtins.readFile (./contrib/vencord + "/lavi${sfx}.theme.css");
         wezterm = builtins.readFile (./contrib/wezterm + "/lavi${sfx}.toml");
         windows_terminal = builtins.readFile (./contrib/windows_terminal + "/lavi${sfx}.json");
         zellij = builtins.readFile (./contrib/zellij + "/lavi${sfx}.kdl");

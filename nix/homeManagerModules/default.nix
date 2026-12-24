@@ -10,10 +10,8 @@
   # Filename suffix for the selected variant ("" for the default "lavi",
   # "-ember" for ember, ...). App-facing theme names stay "lavi" so switching
   # variants is a single option flip with no per-app config changes.
-  sfx =
-    if cfg.variant == "lavi"
-    then ""
-    else "-${cfg.variant}";
+  variants = import ../variants.nix;
+  sfx = variants.${cfg.variant};
 
   # Build the lavi-nvim plugin using the same logic as flake.nix
   lavi-nvim = pkgs.vimUtils.buildVimPlugin {
@@ -49,7 +47,7 @@
 in {
   options.lavi = {
     variant = lib.mkOption {
-      type = lib.types.enum ["lavi" "deep" "deep-ember"];
+      type = lib.types.enum (builtins.attrNames variants);
       default = "lavi";
       description = ''
         Which lavi variant to use for all enabled apps. Apps keep the theme
@@ -71,6 +69,62 @@ in {
     pi.enable = lib.mkEnableOption "Lavi theme for Pi";
     wezterm.enable = lib.mkEnableOption "Lavi theme for Wezterm";
     zellij.enable = lib.mkEnableOption "Lavi theme for Zellij";
+
+    themes = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.submodule ({
+        name,
+        config,
+        ...
+      }: {
+        options = {
+          generator = lib.mkOption {
+            type = lib.types.path;
+            example = lib.literalExpression "./my-app.lua";
+            description = "Lua file returning the theme's generator function.";
+          };
+          variant = lib.mkOption {
+            type = lib.types.enum (builtins.attrNames variants);
+            default = cfg.variant;
+            defaultText = lib.literalExpression "config.lavi.variant";
+            description = "Which variant `file` is.";
+          };
+          opts = lib.mkOption {
+            type = lib.types.attrsOf lib.types.anything;
+            default = {};
+            description = "Options passed to the generator as `lavi.opts`.";
+          };
+          package = lib.mkOption {
+            type = lib.types.package;
+            readOnly = true;
+            description = "The built theme, with a file for every variant.";
+          };
+          file = lib.mkOption {
+            type = lib.types.str;
+            readOnly = true;
+            description = "Path of the theme file for `variant`.";
+          };
+          files = lib.mkOption {
+            type = lib.types.attrsOf lib.types.str;
+            readOnly = true;
+            description = "Path of the theme file for each variant.";
+          };
+        };
+        config = {
+          package = import ../mk-theme.nix {
+            inherit pkgs name;
+            inherit (config) generator opts;
+          };
+          inherit (config.package) files;
+          file = config.files.${config.variant};
+        };
+      }));
+      default = {};
+      example = lib.literalExpression "{ my-app.generator = ./my-app.lua; }";
+      description = ''
+        Custom themes built from your own generators. This only builds them;
+        use `config.lavi.themes.<name>.file` to install one.
+      '';
+    };
 
     neovim = {
       enable = lib.mkEnableOption "Lavi colorscheme for Neovim";

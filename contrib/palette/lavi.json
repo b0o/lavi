@@ -1,0 +1,107 @@
+{
+  "palette": {
+    "amethyst": "#B68FFF",
+    "anise": "#7E7CEE",
+    "ansi": {
+      "bright": {
+        "black": "#8876A7",
+        "blue": "#8893FC",
+        "cyan": "#51E1C0",
+        "green": "#84EB9E",
+        "magenta": "#C09CF7",
+        "red": "#ED788D",
+        "white": "#FFFFFF",
+        "yellow": "#F9D494"
+      },
+      "normal": {
+        "black": "#2E2A37",
+        "blue": "#7C89F8",
+        "cyan": "#33D7B0",
+        "green": "#6DE38B",
+        "magenta": "#B09CED",
+        "red": "#E56179",
+        "white": "#EEE5FF",
+        "yellow": "#F8C772"
+      }
+    },
+    "bg0": "#211D34",
+    "bg1": "#25213B",
+    "bg2": "#3B355F",
+    "bg3": "#463E6F",
+    "black": "#2E2A37",
+    "blue": "#7583FF",
+    "blush": "#EAB9F9",
+    "bright_black": "#8876A7",
+    "bright_blue": "#8591FF",
+    "bright_cyan": "#43EFC7",
+    "bright_green": "#8BF9A6",
+    "bright_magenta": "#BF94FF",
+    "bright_red": "#F47189",
+    "bright_white": "#FFFFFF",
+    "bright_yellow": "#FFD68F",
+    "cayenne": "#FF8093",
+    "cursor_bg": "#25213B",
+    "cursor_border": "#463E6F",
+    "cursor_fg": "#EDE7FE",
+    "cyan": "#2CEDC0",
+    "deep_anise": "#564E83",
+    "dust": "#E9D0F1",
+    "fg0": "#A79BCF",
+    "fg1": "#DED3FD",
+    "fg2": "#EDE7FE",
+    "fg3": "#FFFFFF",
+    "green": "#7CF89B",
+    "iris": "#9487F8",
+    "lavender": "#AA74FB",
+    "light_bg": "#FFFFFF",
+    "light_bg_dark": "#E6E6E6",
+    "light_bg_med": "#F2F2F2",
+    "light_fg": "#383243",
+    "light_fg_dim": "#5D536E",
+    "magenta": "#B98AFF",
+    "matcha": "#9FDFB5",
+    "med_black": "#4C425C",
+    "mint": "#A3E0CB",
+    "muted_anise": "#7D7490",
+    "muted_velvet": "#918FB3",
+    "oceanblue": "#80BDFF",
+    "orange": "#FF9A6B",
+    "red": "#F2637E",
+    "selection_bg": "#584F8C",
+    "selection_fg": "#EDE7FE",
+    "skyblue": "#40C4C4",
+    "velvet": "#B09CED",
+    "violet": "#DB8FFF",
+    "white": "#EEE5FF",
+    "yellow": "#FFD080"
+  },
+  "roles": {
+    "accent": "#9D92ED",
+    "edge": "#4C425C",
+    "on_fill": "#1D1A2E",
+    "selection": {
+      "bg": "#584F8C",
+      "fg": "#EDE7FE"
+    },
+    "status": {
+      "error": "#E56179",
+      "info": "#80BDFF",
+      "success": "#6DE38B",
+      "warning": "#F8C772"
+    },
+    "surfaces": [
+      "#1D1A2E",
+      "#211D34",
+      "#27223F",
+      "#2F2A4C",
+      "#373159"
+    ],
+    "text": [
+      "#EDE7FE",
+      "#D1CBE2",
+      "#B5B0C7",
+      "#9B96AD",
+      "#837F95"
+    ]
+  }
+}

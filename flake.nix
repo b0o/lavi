@@ -31,6 +31,12 @@
         wezterm = builtins.readFile (./contrib/wezterm + "/lavi${sfx}.toml");
         windows_terminal = builtins.readFile (./contrib/windows_terminal + "/lavi${sfx}.json");
         zellij = builtins.readFile (./contrib/zellij + "/lavi${sfx}.kdl");
+
+        # Colors as data (attrsets of hex strings) rather than theme files.
+        inherit (builtins.fromJSON (builtins.readFile (./contrib/palette + "/lavi${sfx}.json")))
+          palette
+          roles
+          ;
       };
 
       # System-independent outputs
@@ -45,11 +51,10 @@
         # `lib.themes.<app>` is the default ("lavi") variant. Per-variant
         # content is under `lib.variants.<variant>.<app>`.
         lib.themes = mkThemes "";
-        lib.variants = builtins.mapAttrs (_: sfx: mkThemes sfx) {
-          lavi = "";
-          deep = "-deep";
-          "deep-ember" = "-deep-ember";
-        };
+        lib.variants = builtins.mapAttrs (_: mkThemes) (import ./nix/variants.nix);
+
+        # Build a theme from your own generator; see nix/mk-theme.nix.
+        lib.mkTheme = import ./nix/mk-theme.nix;
 
         # Base16 color scheme for Stylix integration
         # See: https://github.com/chriskempson/base16/blob/main/styling.md
@@ -82,17 +87,7 @@
           pkgs = nixpkgs.legacyPackages.${system};
 
           # Lush.nvim plugin for building themes
-          lush-nvim = pkgs.vimUtils.buildVimPlugin {
-            pname = "lush.nvim";
-            version = "2024-02-04";
-            src = pkgs.fetchFromGitHub {
-              owner = "rktjmp";
-              repo = "lush.nvim";
-              rev = "9c60ec2279d62487d942ce095e49006af28eed6e";
-              hash = "sha256-ZDC2oirfDe/GqNx6+hivvNqdLutAxlBnSk51lf1yKqM=";
-            };
-            doCheck = false;
-          };
+          lush-nvim = import ./nix/lush-nvim.nix { inherit pkgs; };
 
           # Shipwright.nvim for theme building
           shipwright-nvim = pkgs.vimUtils.buildVimPlugin {
@@ -259,6 +254,8 @@
             dprint fmt
             echo "Build complete"
           '';
+
+          lavi-generate = import ./nix/generate.nix { inherit pkgs; };
         in
         {
           packages = {
@@ -269,12 +266,21 @@
               lavi-nvim
               lavi-nvim-dev
               lavi-build
+              lavi-generate
               ;
+          };
+
+          # `nix run github:b0o/lavi.nvim#generate -- ./my-app.lua`
+          apps.generate = {
+            type = "app";
+            program = "${lavi-generate}/bin/lavi-generate";
+            meta.description = "Run a standalone Lavi theme generator";
           };
 
           # Flake check to verify committed files are up to date
           checks = {
             themes-up-to-date = lavi-themes-check;
+            custom-themes = import ./nix/tests/custom-themes.nix { inherit pkgs self; };
           };
 
           devShells.default = pkgs.mkShell {

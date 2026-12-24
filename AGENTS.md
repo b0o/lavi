@@ -17,6 +17,10 @@ lavi/
 │   ├── lavi.lua                 # Neovim highlight groups
 │   ├── init.lua                 # Entry point (returns lavi.lua)
 │   ├── lualine.lua              # Lualine statusline theme
+│   ├── variants.lua             # Registered variants (name, label, output suffix)
+│   ├── roles.lua                # What colors are for in a UI: surfaces, text levels, accent, status
+│   ├── color.lua                # OKLab mix, alpha, WCAG contrast (what lush lacks)
+│   ├── generate.lua             # Runs standalone generators (custom themes)
 │   ├── transforms.lua           # Shared build helpers (to_json, to_nix, to_toml, to_kdl, compile_palette)
 │   ├── alacritty.lua            # Theme generators for external apps
 │   ├── bottom.lua               #   Each exports: colors, transform, [transform_nix]
@@ -93,6 +97,11 @@ lavi/
 │   ├── clipse.nix
 │   ├── foot.nix
 │   └── ghostty.nix
+│
+├── scripts/generate.lua         # `lavi-generate` command line
+├── examples/custom-theme.lua    # Example standalone generator (built by nix flake check)
+├── nix/mk-theme.nix             # lib.mkTheme, also behind the module's `lavi.themes`
+├── nix/variants.nix             # Variant -> suffix, for Nix; mirrors variants.lua
 │
 ├── build.lua                    # Build orchestrator
 ├── justfile                     # Build commands
@@ -220,8 +229,8 @@ The active variant is chosen at **build time** via `vim.g.lavi_build_variant`; `
    })
    ```
 
-2. Register it in `build.lua`'s `variants` list (`{ name = "<name>", suffix = "-<name>" }`).
-3. Add it to the flake's `lib.variants` map and the `lavi.variant` enum in the home-manager module.
+2. Register it in `lua/lush_theme/lavi/variants.lua` (`{ name = "<name>", label = "Lavi <Name>", suffix = "-<name>" }`).
+3. Add it to `nix/variants.nix`, which backs `lib.variants` and the home-manager module's `lavi.variant`.
 4. Run `just build` — it generates `*-<name>` siblings for every output. Some generators branch on `vim.g.lavi_build_variant` for variant-specific behaviour (e.g. `dank-material-shell.lua` uses a compressed container mapping for non-default variants); mirror that pattern if a generator needs it.
 
 ## Adding a New Theme Generator
@@ -357,6 +366,14 @@ just build
 
 Commit both the source file and all generated output.
 
+## Custom Themes (standalone generators)
+
+Themes that don't belong in this repository are standalone generators: Lua files returning `function(lavi) ... end`, built with `lib.mkTheme`, the home-manager module's `lavi.themes`, or `nix run .#generate`. The README's "Custom Themes" section documents the interface; `lavi.Context` and `lavi.Theme` in `generate.lua` type it.
+
+This interface is public: generators in other repositories depend on `roles.lua`, `color.lua` and the context's fields. Changing a role's value recolors every theme using it, so treat that as a deliberate design change. Only add a role when several generators need it.
+
+The built-in generators don't use this format yet; they still go through `build_contrib`.
+
 ## Shared Transforms
 
 `lua/lush_theme/lavi/transforms.lua` provides:
@@ -374,18 +391,22 @@ Commit both the source file and all generated output.
 
 ## Nix Outputs
 
-| Output                            | Description                                                            |
-| --------------------------------- | ---------------------------------------------------------------------- |
-| `packages.<system>.lavi-nvim`     | Minimal Neovim plugin (no lush dependency)                             |
-| `packages.<system>.lavi-nvim-dev` | Full source including lush theme files                                 |
-| `packages.<system>.lavi-themes`   | All files from `contrib/`                                              |
-| `packages.<system>.lavi-build`    | Build script (`lavi-build` command)                                    |
-| `lib.themes.<app>`                | Raw theme content as strings (default `lavi` variant)                  |
-| `lib.variants.<variant>.<app>`    | Raw theme content per variant (`lavi`, `deep`, `deep-ember`)           |
-| `lib.base16`                      | Base16 color scheme for Stylix                                         |
-| `homeManagerModules.lavi`         | Home-manager module with per-app `enable` options + a `variant` option |
-| `devShells.<system>.default`      | Dev shell with build tools                                             |
-| `checks.themes-up-to-date`        | Verifies committed files match generated output                        |
+| Output                            | Description                                                                 |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| `packages.<system>.lavi-nvim`     | Minimal Neovim plugin (no lush dependency)                                  |
+| `packages.<system>.lavi-nvim-dev` | Full source including lush theme files                                      |
+| `packages.<system>.lavi-themes`   | All files from `contrib/`                                                   |
+| `packages.<system>.lavi-build`    | Build script (`lavi-build` command)                                         |
+| `lib.themes.<app>`                | Raw theme content as strings (default `lavi` variant)                       |
+| `lib.variants.<variant>.<app>`    | Raw theme content per variant (`lavi`, `deep`, `deep-ember`)                |
+| `lib.variants.<variant>.palette`  | The variant's colors as an attrset (also `.roles`), from `contrib/palette/` |
+| `lib.mkTheme`                     | Builds a standalone generator for every variant                             |
+| `packages.<system>.lavi-generate` | The generator command line (also `apps.<system>.generate`)                  |
+| `lib.base16`                      | Base16 color scheme for Stylix                                              |
+| `homeManagerModules.lavi`         | Home-manager module with per-app `enable` options + a `variant` option      |
+| `devShells.<system>.default`      | Dev shell with build tools                                                  |
+| `checks.custom-themes`            | Builds the example generator through `mkTheme` and the module               |
+| `checks.themes-up-to-date`        | Verifies committed files match generated output                             |
 
 ## CI
 

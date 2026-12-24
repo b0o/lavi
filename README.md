@@ -313,15 +313,19 @@ Lavi provides a Nix flake with multiple outputs for flexible integration.
 
 #### Flake Outputs
 
-| Output                            | Description                                                               |
-| --------------------------------- | ------------------------------------------------------------------------- |
-| `packages.<system>.lavi-nvim`     | Minimal Neovim plugin (runtime only, no lush dependency)                  |
-| `packages.<system>.lavi-nvim-dev` | Full Neovim plugin with lush sources for customization                    |
-| `packages.<system>.lavi-themes`   | All theme files from `contrib/`                                           |
-| `lib.themes.<app>`                | Raw theme content as strings (default variant, e.g. `lib.themes.ghostty`) |
-| `lib.variants.<variant>.<app>`    | Raw theme content per variant (`lavi`, `deep`, `deep-ember`)              |
-| `lib.base16`                      | Base16 color scheme for Stylix integration                                |
-| `homeManagerModules.lavi`         | Home-manager module with per-app options + a `variant` option             |
+| Output                            | Description                                                                 |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| `packages.<system>.lavi-nvim`     | Minimal Neovim plugin (runtime only, no lush dependency)                    |
+| `packages.<system>.lavi-nvim-dev` | Full Neovim plugin with lush sources for customization                      |
+| `packages.<system>.lavi-themes`   | All theme files from `contrib/`                                             |
+| `lib.themes.<app>`                | Raw theme content as strings (default variant, e.g. `lib.themes.ghostty`)   |
+| `lib.variants.<variant>.<app>`    | Raw theme content per variant (`lavi`, `deep`, `deep-ember`)                |
+| `lib.variants.<variant>.palette`  | The variant's colors, as an attrset of hex strings                          |
+| `lib.variants.<variant>.roles`    | What those colors are for in a UI (surfaces, text, accent, ...)             |
+| `lib.mkTheme`                     | Builds a theme from your own generator, see [Custom Themes](#custom-themes) |
+| `apps.<system>.generate`          | Runs a generator from the command line                                      |
+| `lib.base16`                      | Base16 color scheme for Stylix integration                                  |
+| `homeManagerModules.lavi`         | Home-manager module with per-app options + a `variant` option               |
 
 #### Home-Manager Module
 
@@ -358,6 +362,80 @@ Import and configure:
 
 Set `lavi.variant = "deep";` (or `"deep-ember"`) to switch all enabled apps to a
 [variant](#variants) at once — apps keep the `lavi` name and only the colors change.
+
+#### Custom Themes
+
+Theme an app Lavi doesn't support by writing a generator: a Lua file that
+returns a function from Lavi's colors to a theme.
+
+```lua
+-- my-app.lua
+return function(lavi)
+  local r, c = lavi.roles, lavi.color
+  return {
+    file = "lavi.json", -- variants add their suffix: lavi-deep.json
+    colors = {
+      name = lavi.variant.label,
+      background = r.surfaces[3],
+      text = r.text[1],
+      text_muted = r.text[4],
+      accent = r.accent,
+      hover = c.alpha(r.accent, 0.12),
+      keyword = lavi.groups.Keyword.fg,
+    },
+    -- Optional: turn the colors into lines of text. The default is JSON.
+    -- transform = function(colors) return { "accent = " .. colors.accent } end,
+  }
+end
+```
+
+| `lavi.`      | What it holds                                                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `roles`      | `surfaces` (1-5, page to most raised), `text` (1-5, brightest to dimmest), `edge`, `accent`, `on_fill`, `selection.{bg,fg}`, `status.{error,warning,success,info}` |
+| `palette`    | Every palette color, as [lush](https://github.com/rktjmp/lush.nvim) colors                                                                                         |
+| `groups`     | The Neovim highlight groups, e.g. `groups.String.fg`                                                                                                               |
+| `color`      | `mix` (OKLab), `alpha`, `blend`, `contrast` and `ensure_contrast`                                                                                                  |
+| `transforms` | Output formats: `to_json`, `to_toml`, `to_kdl`, `to_nix`, ...                                                                                                      |
+| `variant`    | The variant being built: `name`, `label`, `suffix`                                                                                                                 |
+| `opts`       | Options passed by the caller                                                                                                                                       |
+
+Start from `roles`, so your theme matches the others. Lush methods such as
+`accent.lighten(10)` work on every color except `text[2]` to `text[5]`, which
+are hex strings, as are the results of the `color` helpers other than
+`ensure_contrast`.
+
+Preview it, regenerating each time you save:
+
+```bash
+nix run github:b0o/lavi.nvim#generate -- my-app.lua --variant deep
+nix run github:b0o/lavi.nvim#generate -- my-app.lua --all --out themes --watch
+```
+
+Build it with the home-manager module:
+
+```nix
+{ config, ... }:
+{
+  lavi.themes.my-app = {
+    generator = ./my-app.lua;
+    # variant = "deep-ember";    # defaults to lavi.variant
+    # opts.name = "My Theme";    # passed to the generator as lavi.opts
+  };
+
+  xdg.configFile."my-app/theme.json".source = config.lavi.themes.my-app.file;
+}
+```
+
+`files.<variant>` has the path for each variant, and `package` holds them all.
+Without home-manager, `lib.mkTheme` returns the same package:
+
+```nix
+(inputs.lavi.lib.mkTheme {
+  inherit pkgs;
+  name = "my-app";
+  generator = ./my-app.lua;
+}).files.deep
+```
 
 #### Stylix Integration
 

@@ -28,14 +28,7 @@ vim.api.nvim_create_user_command("LaviBuild", function()
   -- TODO: vivid
   -- TODO: delta
 
-  -- Theme variants. The default "lavi" writes to the historic unsuffixed
-  -- output paths; each additional variant writes to "-<suffix>" paths
-  -- alongside (e.g. contrib/alacritty/lavi-sodium.toml).
-  local variants = {
-    { name = "lavi", suffix = "" },
-    { name = "deep", suffix = "-deep" },
-    { name = "deep-ember", suffix = "-deep-ember" },
-  }
+  local variants = require("lush_theme.lavi.variants")
 
   -- The suffix of the variant currently being built (set by build_for_variant).
   local current_suffix = ""
@@ -130,12 +123,7 @@ vim.api.nvim_create_user_command("LaviBuild", function()
   -- variant's seeds.
   local function build_for_variant(variant)
     current_suffix = variant.suffix
-    vim.g.lavi_build_variant = variant.name
-    for mod in pairs(package.loaded) do
-      if mod:match("^lush_theme%.lavi") then
-        package.loaded[mod] = nil
-      end
-    end
+    require("lush_theme.lavi.generate").select(variant)
     local palette = require("lush_theme.lavi.palette")
     ensure_colors_skeleton("lavi" .. current_suffix)
 
@@ -148,6 +136,14 @@ vim.api.nvim_create_user_command("LaviBuild", function()
 
     -- Compiled palette for consumers
     builder.run(palette, transforms.compile_palette, transforms.to_lua, { overwrite, out("lua/lavi/palette.lua") })
+
+    -- Palette and roles as data, for lib.variants.<variant>.{palette,roles}
+    builder.run(
+      { palette = transforms.compile_palette(palette), roles = require("lush_theme.lavi.roles") },
+      transforms.compile_palette,
+      transforms.to_json,
+      { overwrite, out("contrib/palette/lavi.json") }
+    )
 
     -- Lualine theme
     builder.run(

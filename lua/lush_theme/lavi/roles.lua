@@ -1,7 +1,7 @@
 -- What lavi's colors are for in an app's UI, so themes agree on it instead of
 -- each deriving its own. Generators read these as `lavi.roles`.
 --
--- These follow the dank-material-shell generator: surfaces start below the
+-- These follow the dux-modular-shell generator: surfaces start below the
 -- Neovim background, and the accent is the shell primary. Changing a value
 -- here changes every theme that uses it, so only add roles that several
 -- generators need; one-off tweaks belong in the generator.

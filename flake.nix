@@ -21,7 +21,9 @@
         bottom = builtins.readFile (./contrib/bottom + "/lavi${sfx}.toml");
         btop = builtins.readFile (./contrib/btop + "/lavi${sfx}.theme");
         clipse = builtins.readFile (./contrib/clipse + "/lavi${sfx}.json");
-        dank-material-shell = builtins.readFile (./contrib/dank-material-shell + "/lavi${sfx}.json");
+        dux-modular-shell = builtins.readFile (./contrib/dux-modular-shell + "/lavi${sfx}.json");
+        # Its former name.
+        dank-material-shell = builtins.readFile (./contrib/dux-modular-shell + "/lavi${sfx}.json");
         foot = builtins.readFile (./contrib/foot + "/lavi${sfx}.ini");
         ghostty = builtins.readFile (./contrib/ghostty + "/lavi${sfx}.conf");
         kitty = builtins.readFile (./contrib/kitty + "/lavi${sfx}.conf");

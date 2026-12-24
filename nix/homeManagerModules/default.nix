@@ -45,6 +45,10 @@
     };
   };
 in {
+  imports = [
+    (lib.mkRenamedOptionModule ["lavi" "dank-material-shell" "enable"] ["lavi" "dux-modular-shell" "enable"])
+  ];
+
   options.lavi = {
     variant = lib.mkOption {
       type = lib.types.enum (builtins.attrNames variants);
@@ -61,7 +65,7 @@ in {
     bottom.enable = lib.mkEnableOption "Lavi theme for Bottom";
     btop.enable = lib.mkEnableOption "Lavi theme for Btop";
     clipse.enable = lib.mkEnableOption "Lavi theme for Clipse";
-    dank-material-shell.enable = lib.mkEnableOption "Lavi theme for Dank Material Shell";
+    dux-modular-shell.enable = lib.mkEnableOption "Lavi theme for Dux Modular Shell";
     foot.enable = lib.mkEnableOption "Lavi theme for Foot";
     ghostty.enable = lib.mkEnableOption "Lavi theme for Ghostty";
     kitty.enable = lib.mkEnableOption "Lavi theme for Kitty";
@@ -164,17 +168,18 @@ in {
       services.clipse.theme = import (../themes + "/clipse${sfx}.nix");
     })
 
-    # Dank Material Shell - writes theme file and configures custom theme in settings
-    # Requires DMS home-manager module: github:AvengeMedia/DankMaterialShell#homeModules.dank-material-shell
-    (lib.mkIf cfg.dank-material-shell.enable (
+    # Dux Modular Shell - writes theme file and configures custom theme in settings
+    # Requires DMS home-manager module: github:duxlabs-dev/dux-shell#homeModules.dank-material-shell
+    # (which kept the project's former name, Dank Material Shell)
+    (lib.mkIf cfg.dux-modular-shell.enable (
       {
-        xdg.configFile."DankMaterialShell/themes/lavi.json".source =
-          ../../contrib/dank-material-shell + "/lavi${sfx}.json";
+        xdg.configFile."dms/themes/lavi.json".source =
+          ../../contrib/dux-modular-shell + "/lavi${sfx}.json";
       }
       // lib.optionalAttrs (options ? programs.dank-material-shell) {
         programs.dank-material-shell.settings = {
           currentThemeName = "custom";
-          customThemeFile = "${config.xdg.configHome}/DankMaterialShell/themes/lavi.json";
+          customThemeFile = "${config.xdg.configHome}/dms/themes/lavi.json";
         };
       }
     ))

@@ -167,23 +167,23 @@ lavi.variant = "deep"; # or "deep-ember"; defaults to "lavi"
 </details>
 
 <details>
-<summary><b>Dank Material Shell</b></summary>
+<summary><b>Dux Modular Shell</b> (formerly Dank Material Shell)</summary>
 
-<a href="https://github.com/AvengeMedia/DankMaterialShell">Dank Material Shell</a>: Desktop shell for wayland compositors
+<a href="https://github.com/duxlabs-dev/dux-shell">Dux Modular Shell</a>: Desktop shell for wayland compositors
 
-![Dank Material Shell screenshot](https://github.com/user-attachments/assets/110fe437-85ce-4c5d-bf07-0af2c072630e)
+![Dux Modular Shell screenshot](https://github.com/user-attachments/assets/110fe437-85ce-4c5d-bf07-0af2c072630e)
 
-1. Copy [`contrib/dank-material-shell/lavi.json`](./contrib/dank-material-shell/lavi.json) to `~/.config/DankMaterialShell/themes/lavi.json`
+1. Copy [`contrib/dux-modular-shell/lavi.json`](./contrib/dux-modular-shell/lavi.json) to `~/.config/dms/themes/lavi.json`
 2. In Settings → Theme & Colors, select **Custom** and set the theme file path to the copied file
-3. Alternatively, set `"currentThemeName": "custom"` and `"customThemeFile": "/path/to/lavi.json"` in `~/.config/DankMaterialShell/settings.json`
+3. Alternatively, set `"currentThemeName": "custom"` and `"customThemeFile": "/path/to/lavi.json"` in `~/.config/dms/settings.json`
 
 **Nix/Home-Manager:**
 
-Requires the [DMS home-manager module](https://github.com/AvengeMedia/DankMaterialShell) from the DMS flake:
+Requires the [DMS home-manager module](https://github.com/duxlabs-dev/dux-shell) from the DMS flake:
 
 ```nix
 # flake.nix inputs:
-inputs.dms.url = "github:AvengeMedia/DankMaterialShell/stable";
+inputs.dms.url = "github:duxlabs-dev/dux-shell/stable";
 
 # home-manager config:
 imports = [
@@ -191,10 +191,10 @@ imports = [
   inputs.lavi.homeManagerModules.lavi
 ];
 
-lavi.dank-material-shell.enable = true;
+lavi.dux-modular-shell.enable = true;
 ```
 
-This writes the theme file to `~/.config/DankMaterialShell/themes/lavi.json` and sets `programs.dank-material-shell.settings` to use it as the active custom theme.
+This writes the theme file to `~/.config/dms/themes/lavi.json` and sets `programs.dank-material-shell.settings` to use it as the active custom theme.
 
 </details>
 
@@ -366,7 +366,7 @@ Import and configure:
     btop.enable = true;      # Writes theme file and sets color_theme
     bottom.enable = true;    # Merges styles into programs.bottom.settings
     clipse.enable = true;    # Merges theme into services.clipse.theme
-    dank-material-shell.enable = true; # Configures programs.dank-material-shell custom theme
+    dux-modular-shell.enable = true; # Configures programs.dank-material-shell custom theme
     opencode.enable = true;  # Configures programs.opencode.themes.lavi
     vencord.enable = true;   # Installs the theme for Vencord on desktop Discord
     vesktop.enable = true;   # Installs the theme in programs.vesktop

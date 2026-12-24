@@ -26,7 +26,7 @@ lavi/
 │   ├── bottom.lua               #   Each exports: colors, transform, [transform_nix]
 │   ├── btop.lua
 │   ├── clipse.lua
-│   ├── dank-material-shell.lua
+│   ├── dux-modular-shell.lua
 │   ├── foot.lua
 │   ├── ghostty.lua
 │   ├── kitty.lua
@@ -65,7 +65,7 @@ lavi/
 │   ├── clipse/
 │   │   ├── lavi.json
 │   │   └── README.md
-│   ├── dank-material-shell/
+│   ├── dux-modular-shell/
 │   │   ├── lavi.json
 │   │   └── README.md
 │   ├── foot/
@@ -235,7 +235,7 @@ The active variant is chosen at **build time** via `vim.g.lavi_build_variant`; `
 
 2. Register it in `lua/lush_theme/lavi/variants.lua` (`{ name = "<name>", label = "Lavi <Name>", suffix = "-<name>" }`).
 3. Add it to `nix/variants.nix`, which backs `lib.variants` and the home-manager module's `lavi.variant`.
-4. Run `just build` — it generates `*-<name>` siblings for every output. Some generators branch on `vim.g.lavi_build_variant` for variant-specific behaviour (e.g. `dank-material-shell.lua` uses a compressed container mapping for non-default variants); mirror that pattern if a generator needs it.
+4. Run `just build` — it generates `*-<name>` siblings for every output. Some generators branch on `vim.g.lavi_build_variant` for variant-specific behaviour (e.g. `dux-modular-shell.lua` uses a compressed container mapping for non-default variants); mirror that pattern if a generator needs it.
 
 ## Adding a New Theme Generator
 
@@ -282,7 +282,7 @@ return {
 
 Look at existing generators for patterns:
 
-- **Simple flat JSON**: `clipse.lua`, `dank-material-shell.lua`
+- **Simple flat JSON**: `clipse.lua`, `dux-modular-shell.lua`
 - **Nested structure with nix**: `bottom.lua`, `alacritty.lua`, `foot.lua`
 - **Custom format**: `btop.lua` (key=value), `kitty.lua` / `ghostty.lua` (conf), `zellij.lua` (KDL)
 - **Raw color table** (no module wrapper): `opencode.lua` — returns a plain table, registered directly in `build.lua` with `transforms.to_json`

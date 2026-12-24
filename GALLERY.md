@@ -18,9 +18,9 @@
 
 ![Btop](https://github.com/user-attachments/assets/c55b4f1e-4d6e-4fa9-babf-5aa76777e145)
 
-### Dank Material Shell
+### Dux Modular Shell
 
-![Dank Material Shell](https://github.com/user-attachments/assets/110fe437-85ce-4c5d-bf07-0af2c072630e)
+![Dux Modular Shell](https://github.com/user-attachments/assets/110fe437-85ce-4c5d-bf07-0af2c072630e)
 
 ### Ghostty
 

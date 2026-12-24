@@ -281,38 +281,39 @@ vim.api.nvim_create_user_command("LaviBuild", function()
       },
     })
 
-    -- Dank Material Shell
-    local dms = require("lush_theme.lavi.dank-material-shell")
+    -- Dux Modular Shell
+    local dms = require("lush_theme.lavi.dux-modular-shell")
     build_contrib({
       runs = {
         {
           dms.colors,
           transforms.compile_palette,
           dms.transform,
-          { overwrite, "contrib/dank-material-shell/lavi.json" },
+          { overwrite, "contrib/dux-modular-shell/lavi.json" },
         },
       },
       docs = {
-        name = "Dank Material Shell",
-        url = "https://github.com/AvengeMedia/DankMaterialShell",
+        name = "Dux Modular Shell",
+        subtitle = "(formerly Dank Material Shell)",
+        url = "https://github.com/duxlabs-dev/dux-shell",
         tagline = "Desktop shell for wayland compositors",
-        contrib_dir = "dank-material-shell",
+        contrib_dir = "dux-modular-shell",
         screenshots = {
           "https://github.com/user-attachments/assets/110fe437-85ce-4c5d-bf07-0af2c072630e",
         },
         steps = {
-          "Copy [`%slavi.json`](./%slavi.json) to `~/.config/DankMaterialShell/themes/lavi.json`",
+          "Copy [`%slavi.json`](./%slavi.json) to `~/.config/dms/themes/lavi.json`",
           "In Settings → Theme & Colors, select **Custom** and set the theme file path to the copied file",
-          'Alternatively, set `"currentThemeName": "custom"` and `"customThemeFile": "/path/to/lavi.json"` in `~/.config/DankMaterialShell/settings.json`',
+          'Alternatively, set `"currentThemeName": "custom"` and `"customThemeFile": "/path/to/lavi.json"` in `~/.config/dms/settings.json`',
         },
         extra = {
           "**Nix/Home-Manager:**",
           "",
-          "Requires the [DMS home-manager module](https://github.com/AvengeMedia/DankMaterialShell) from the DMS flake:",
+          "Requires the [DMS home-manager module](https://github.com/duxlabs-dev/dux-shell) from the DMS flake:",
           "",
           "```nix",
           "# flake.nix inputs:",
-          'inputs.dms.url = "github:AvengeMedia/DankMaterialShell/stable";',
+          'inputs.dms.url = "github:duxlabs-dev/dux-shell/stable";',
           "",
           "# home-manager config:",
           "imports = [",
@@ -320,10 +321,10 @@ vim.api.nvim_create_user_command("LaviBuild", function()
           "  inputs.lavi.homeManagerModules.lavi",
           "];",
           "",
-          "lavi.dank-material-shell.enable = true;",
+          "lavi.dux-modular-shell.enable = true;",
           "```",
           "",
-          "This writes the theme file to `~/.config/DankMaterialShell/themes/lavi.json` and sets `programs.dank-material-shell.settings` to use it as the active custom theme.",
+          "This writes the theme file to `~/.config/dms/themes/lavi.json` and sets `programs.dank-material-shell.settings` to use it as the active custom theme.",
         },
       },
     })
